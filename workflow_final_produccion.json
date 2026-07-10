@@ -1,0 +1,233 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "7ba841c0-0d29-4717-bb28-bd1461c58888",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "95846115-6225-4670-a872-75eb50309d8a",
+      "name": "Webhook",
+      "webhookId": "7ba841c0-0d29-4717-bb28-bd1461c58888"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-NoNzxJ5xFdIpfSxk-qBMbCDhDVCEyYSRkwj9C15n4k",
+          "mode": "list",
+          "cachedResultName": "Facturación Aurea",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-NoNzxJ5xFdIpfSxk-qBMbCDhDVCEyYSRkwj9C15n4k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-NoNzxJ5xFdIpfSxk-qBMbCDhDVCEyYSRkwj9C15n4k/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "08b8628d-d59e-4b6a-b57b-427e42812394",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Ev3FAeaT4bCvjheZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ $json.FACTURA }}",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "5bb53324-108d-4b2c-8076-22ad16f85162",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fpLaRu7R1OW4HFd9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "5c8c329a-a633-40a4-9a92-6f8731b425e5",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fpLaRu7R1OW4HFd9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Get row(s) in sheet').item.json['CORREO ELECTRONICO'] }}",
+        "subject": "Envio de Factura ",
+        "message": "Estimados, Adjunto la factura correspondiente a los servicios prestados. Asimismo, se remiten los datos bancarios para que puedan efectuar el pago correspondiente. Quedamos a disposición ante cualquier consulta. Saludos cordiales. Marria Laura F",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {},
+              {
+                "property": "datos_bancarios"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        0
+      ],
+      "id": "f912304b-0942-4ef0-a16b-5e3d0d3f7924",
+      "name": "Send a message",
+      "webhookId": "bf05b0d6-07d6-4157-828a-026fbfc0f7e9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9tkeRDMQq2oRUVtv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1Y44JIVFsI0BAabtdfOcV0nEa4FOKw-9u",
+          "mode": "list",
+          "cachedResultName": "DATOS BANCARIOS.docx",
+          "cachedResultUrl": "https://docs.google.com/document/d/1Y44JIVFsI0BAabtdfOcV0nEa4FOKw-9u/edit?usp=drivesdk&ouid=112548045851266897240&rtpof=true&sd=true"
+        },
+        "options": {
+          "binaryPropertyName": "datos_bancarios"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        832,
+        0
+      ],
+      "id": "3c265920-113e-4a56-b69e-4f9e7e56f039",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "fpLaRu7R1OW4HFd9",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "28cac248-9790-419d-840f-a5d540258928",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "78da9803021ae0d92f61306a760bab6a7712c200a507f28157eb2a47a6dbff37"
+  },
+  "nodeGroups": [],
+  "id": "wqXVSqgwwrxxbKRM",
+  "tags": []
+}
